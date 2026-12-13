@@ -2,7 +2,7 @@
 
 **Client:** Maven Fuzzy Factory (fictional e-commerce company)
 **Programme:** AnalystLab Africa — Experience Lab Internship, Week 2
-**Track:** Data Analytics (Excel · SQL · Power BI)
+**Tracks:** Data Analytics (Excel · SQL · Power BI) + Data Science (Python EDA)
 **Status:** In progress — data ingestion pending
 
 ---
@@ -63,6 +63,7 @@ E-commerce_Business_Performance/
 │   ├── 02_data_dictionary.md
 │   ├── 03_transformation_log.md
 │   ├── 04_insights_framework.md
+│   ├── 05_eda_methodology.md
 │   └── reference/           # assignment brief (PDF)
 ├── excel/                   # workbook / Power Query transformation notes
 ├── sql/
@@ -73,8 +74,10 @@ E-commerce_Business_Performance/
 ├── powerbi/
 │   ├── README.md            # data model + DAX measure library
 │   └── *.pbix               # dashboard (built in Power BI Desktop)
+├── notebooks/
+│   └── 01_eda_ecommerce.ipynb   # Track 2 — exploratory data analysis
 ├── reports/                 # analytical report (PDF/DOCX) and chart exports
-└── scripts/                 # reproducible Python helpers (validation, export)
+└── scripts/                 # reproducible Python helpers (profiling, model, figures)
 ```
 
 ## 5. Method
@@ -101,11 +104,43 @@ E-commerce_Business_Performance/
 
 ## 6. Deliverables
 
+### Track 1 — Data Analytics
+
 - [ ] Cleaned datasets + documented transformation steps
 - [ ] SQL script set (schema, 10 business questions, advanced analysis, views)
 - [ ] Power BI dashboard (`.pbix`)
 - [ ] Analytical report (PDF) with 5–7 business insights and recommendations
 - [ ] 5–10 minute dashboard walkthrough video
+
+### Track 2 — Data Science (EDA)
+
+- [ ] Jupyter notebook (`notebooks/01_eda_ecommerce.ipynb`)
+- [ ] Python source code (`scripts/eda_common.py`, `scripts/03_eda_visuals.py`)
+- [ ] At least six visualisations → **10 produced**, see `reports/exports/figures/`
+- [ ] EDA report (PDF)
+- [ ] 5–7 evidence-based business insights
+- [ ] 5–10 minute presentation video
+
+## 6b. Quick start
+
+```powershell
+# 1. place the seven CSVs in data/raw/  (see data/README.md)
+
+# 2. environment
+python -m pip install -r requirements.txt
+
+# 3. data quality + model + figures
+python scripts/01_profile_data.py     # -> reports/exports/profiling_report.csv
+python scripts/02_build_model.py      # -> data/processed/*.csv
+python scripts/03_eda_visuals.py      # -> reports/exports/figures/*.png
+
+# 4. narrative analysis
+jupyter lab notebooks/01_eda_ecommerce.ipynb
+```
+
+The scripts run headless, so the figures can be regenerated without opening a notebook. Control totals
+printed by `02_build_model.py` must match `vw_kpi_summary` in SQL and the Power BI KPI cards — any
+difference is a modelling bug, not a rounding issue.
 
 ## 7. Environment & conventions
 

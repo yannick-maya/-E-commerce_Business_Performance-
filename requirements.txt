@@ -1,5 +1,8 @@
-# Reproducible environment for the data preparation scripts.
+# Reproducible environment for the data preparation scripts and the EDA notebook.
 # SQL and Power BI are configured separately (see README.md).
 
 pandas>=2.2
 numpy>=1.26
+matplotlib>=3.8
+seaborn>=0.13
+jupyterlab>=4.0
