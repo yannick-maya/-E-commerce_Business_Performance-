@@ -1,0 +1,5 @@
+# Reproducible environment for the data preparation scripts.
+# SQL and Power BI are configured separately (see README.md).
+
+pandas>=2.2
+numpy>=1.26
