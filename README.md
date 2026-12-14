@@ -24,14 +24,14 @@ Period analysed: **19 Mar 2012 → 19 Mar 2015** (37 months, 6 tables, 1.6 M row
 **The seven findings**, with evidence, magnitude and actions, are in
 [`docs/06_key_findings.md`](docs/06_key_findings.md). In one line each:
 
-1. **Mobile converts at 36% of the desktop rate** (3.09% vs 8.50%) and the gap is widening — worth ~$239k
-   if half of it is closed.
-2. **`/lander-3` converts at 3.3% every year** against 7.7–10.0% for the other landing pages — ~$185k.
-3. **44% of visitors never see the catalogue** and 76% of orders are single-item — bundle revenue unused.
+1. **Mobile converts at 36% of the desktop rate** (3.09% vs 8.50%) and the gap is widening — ~7,900 orders /
+   ~$477k gross revenue at the observed gap (addressable share to be proven by A/B test).
+2. **`/lander-3` converts at 3.3% every year** against 7.7–10.0% for the other landing pages — $154k–$190k recoverable on traffic already acquired.
+3. **45% of visitors never see the catalogue** and 76% of orders are single-item — bundle demand exists but the flow does not surface it.
 4. **One product carries 62.5% of revenue and 72.5% of refunds**, with an identified quality incident in
-   Aug–Sep 2014 (refund rate 13.5% vs 3.8% median).
-5. **Growth is real** (revenue ×8.3, orders ×6.5, AOV +28%) but **Q4-dependent** (22.4% of revenue in
-   11.8% of the months).
+   Aug–Sep 2014 (refund rate 13.8% / 13.3% vs 3.8% median, ~$9.7k excess).
+5. **Growth is real** (2013→2014: sessions ×2.07, CVR 6.60%→7.22%, AOV $52.81→$63.80) but **Q4-heavy**
+   (25.7% of 2013–2014 revenue in 16.7% of months; Q1 is the trough).
 6. **Channel quality, not volume, is the problem**: `socialbook` at 3.21% CVR and the `pilot` campaign at
    1.08% buy traffic that does not convert.
 7. **Returning visitors are 18% more productive per session** and now represent 22.1% of traffic, with no
@@ -155,7 +155,7 @@ cards. Any difference is a modelling bug, not a rounding issue.
 - [x] Ten business answers, verified against the model
 - [x] Seven business insights with evidence, magnitude and owner
 - [ ] Power BI dashboard (`.pbix`) — model and DAX library ready in `powerbi/README.md`
-- [ ] Analytical report (PDF) — structure ready in `reports/README.md`
+- [x] Analytical report (DOCX + PDF, 18 pages) — `reports/E-commerce_Business_Performance_Report.pdf`
 - [ ] 5–10 minute dashboard walkthrough video
 
 ## 8. Environment & conventions

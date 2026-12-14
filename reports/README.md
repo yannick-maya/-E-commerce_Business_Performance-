@@ -28,7 +28,7 @@ Deliverable: **Analytical Report (PDF)**, 8–12 pages, plus 5–7 business insi
 
 | File | Status |
 |---|---|
-| `reports/E-commerce_Business_Performance_Report.pdf` | pending |
+| `reports/E-commerce_Business_Performance_Report.pdf` | delivered (18 pages, generated from DOCX via Word COM) |
 | `reports/exports/` | chart images and CSV extracts used in the report |
 | Dashboard walkthrough video (5–10 min) | external link in the root README |
 
