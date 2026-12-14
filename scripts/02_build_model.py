@@ -75,7 +75,7 @@ def main() -> int:
     dim_calendar["month_name"] = dim_calendar["date_key"].dt.strftime("%B")
     dim_calendar["iso_week"] = dim_calendar["date_key"].dt.isocalendar().week.astype("Int64")
     dim_calendar["day_name"] = dim_calendar["date_key"].dt.day_name()
-    dim_calendar["is_weekend"] = dim_calendar["date_key"].dt.dayofweek.isin([5, 6]).astype(int)
+    dim_calendar["is_weekend"] = dim_calendar["date_key"].dt.day_of_week.isin([5, 6]).astype(int)
 
     # --- Sessions fact --------------------------------------------------------
     sessions = sessions.copy()

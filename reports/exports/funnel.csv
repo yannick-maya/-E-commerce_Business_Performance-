@@ -1,0 +1,8 @@
+stage,sessions,pct_of_tracked,pct_of_all_sessions,step_conversion_pct
+1. Landing,421956,100.0,89.23,
+2. Product listing,230534,54.63,48.75,54.6
+3. Product detail,184073,43.62,38.93,79.8
+4. Cart,82603,19.58,17.47,44.9
+5. Shipping,56124,13.3,11.87,67.9
+6. Billing,45313,10.74,9.58,80.7
+7. Order confirmation,27972,6.63,5.92,61.7

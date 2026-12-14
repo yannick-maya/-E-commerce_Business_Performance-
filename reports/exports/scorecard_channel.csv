@@ -1,0 +1,5 @@
+traffic_source,sessions,users,orders,revenue_usd,session_share_pct,revenue_share_pct,cvr_pct,aov_usd,revenue_per_session_usd,share_gap_pp
+gsearch,316035,299700,21333,1276144.89,66.83,65.83,6.75,59.82,4.04,-1.0
+direct,83328,66144,6118,371433.03,17.62,19.16,7.34,60.71,4.46,1.54
+bsearch,62823,61965,4519,268672.5,13.29,13.86,7.19,59.45,4.28,0.57
+socialbook,10685,10685,343,22259.33,2.26,1.15,3.21,64.9,2.08,-1.11

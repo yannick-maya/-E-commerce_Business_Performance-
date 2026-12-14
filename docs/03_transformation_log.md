@@ -15,19 +15,32 @@ same logic for reproducibility and are the reference implementation.
 | 1.2 | Set locale to English (US) for decimal separators | avoids `1,234` / `1.234` ambiguity in currency |
 | 1.3 | Promote headers, remove total/summary rows if present | extracts sometimes carry a footer row |
 
-## 2. Profiling (record actual values on import)
+## 2. Profiling (actual values, run on 2026-12-14)
 
-| Table | Rows | Columns | Min date | Max date | Duplicate PK | Nulls (field: count) |
-|---|---|---|---|---|---|---|
-| `website_sessions` | — | — | — | — | — | — |
-| `website_pageviews` | — | — | — | — | — | — |
-| `orders` | — | — | — | — | — | — |
-| `order_items` | — | — | — | — | — | — |
-| `order_item_refunds` | — | — | — | — | — | — |
-| `products` | — | — | — | — | — | — |
+| Table | Rows | Columns | Min date | Max date | Duplicate PK | Nulls |
+|---|---:|---:|---|---|---:|---|
+| `website_sessions` | 472,871 | 9 | 2012-03-19 08:04 | 2015-03-19 07:59 | 0 | 289,901 (utm_source, utm_campaign, utm_content, http_referer — direct traffic) |
+| `website_pageviews` | 1,048,575 | 4 | 2012-03-19 08:04 | 2015-01-16 19:03 | 0 | 0 |
+| `orders` | 32,313 | 8 | 2012-03-19 10:42 | 2015-03-19 05:38 | 0 | 0 |
+| `order_items` | 40,025 | 7 | 2012-03-19 10:42 | 2015-03-19 05:38 | 0 | 0 |
+| `order_item_refunds` | 1,731 | 5 | 2012-04-06 11:32 | 2015-04-01 18:11 | 0 | 0 |
+| `products` | 4 | 3 | 2012-03-19 08:00 | 2014-02-05 10:00 | 0 | 0 |
 
-`scripts/01_profile_data.py` writes this table automatically to
-`reports/exports/profiling_report.csv`.
+**Result of the integrity checks:** zero orphan foreign keys, zero duplicate primary keys, zero
+impossible values (`price_usd > 0`, `items_purchased >= 1`, `cogs <= price`), zero unparseable dates.
+**No rows were removed by cleaning** — the dataset is internally consistent.
+
+Three observations that matter for the analysis:
+
+1. **Pageview tracking covers 89.2% of sessions** (421,956 / 472,871). Funnel analysis must use the
+   tracked-session denominator.
+2. **Refunds extend to 2015-04-01**, after the last order (2015-03-19), which is the expected refund lag
+   (mean 8.5 days, max 16). Monthly net revenue is therefore slightly allocation-dependent.
+3. **`utm_source` is null for 83,328 sessions (17.6%)** — this is direct traffic, not a defect. It is
+   labelled `direct` and preserved.
+
+`scripts/01_profile_data.py` regenerates `reports/exports/profiling_report.csv` and
+`reports/exports/quality_checks.csv`.
 
 ## 3. Cleaning rules
 

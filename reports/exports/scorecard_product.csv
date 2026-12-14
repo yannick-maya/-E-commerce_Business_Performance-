@@ -1,0 +1,5 @@
+product_id,product_name,price_band,orders,units,revenue_usd,refund_usd,units_refunded,net_revenue_usd,revenue_share_pct,refund_rate_pct,refund_incidence_pct
+1,The Original Mr. Fuzzy,Entry (< $50),24226,24226,1211057.74,61837.63,1237,1149220.11,62.47,5.11,5.11
+2,The Forever Love Bear,Core ($50-$99),5796,5796,347702.04,7738.71,129,339963.33,17.94,2.23,2.23
+3,The Birthday Sugar Panda,Entry (< $50),4985,4985,229260.15,13842.99,301,215417.16,11.83,6.04,6.04
+4,The Hudson River Mini bear,Entry (< $50),5018,5018,150489.82,1919.36,64,148570.46,7.76,1.28,1.28

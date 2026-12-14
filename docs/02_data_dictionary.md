@@ -1,8 +1,8 @@
 # 02 — Data Dictionary & Entity Relationships
 
-> **Status:** preliminary. Field lists below reflect the expected Maven Fuzzy Factory dataset export.
-> They must be validated against `maven_fuzzy_factory_data_dictionary.csv` on import, and this document
-> updated with the confirmed types, nullability and business rules.
+> **Status:** preliminary. Field lists below reflect the Maven Fuzzy Factory export and were confirmed
+> against `maven_fuzzy_factory_data_dictionary.csv` on load (Dec 2026). Row counts, date ranges and
+> integrity checks are recorded in `03_transformation_log.md`.
 
 ## 1. Entities
 

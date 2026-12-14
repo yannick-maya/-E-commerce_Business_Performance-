@@ -2,54 +2,83 @@
 
 **Client:** Maven Fuzzy Factory (fictional e-commerce company)
 **Programme:** AnalystLab Africa — Experience Lab Internship, Week 2
-**Tracks:** Data Analytics (Excel · SQL · Power BI) + Data Science (Python EDA)
-**Status:** In progress — data ingestion pending
+**Track:** Data Analytics (Excel · SQL · Power BI)
+**Status:** Analysis complete · Power BI dashboard and final report pending
 
 ---
 
-## 1. Business context
+## 1. Headline results
 
-Maven Fuzzy Factory sells products online and monetises traffic acquired through paid and organic
-marketing channels. Management has three questions it cannot answer reliably today:
+Period analysed: **19 Mar 2012 → 19 Mar 2015** (37 months, 6 tables, 1.6 M rows).
 
-1. **Are we growing?** Revenue by month, order volume, average order value.
-2. **Where does the money come from?** Which products, campaigns, channels and devices actually drive
-   revenue rather than just traffic.
-3. **Where do we leak value?** Low-converting traffic segments and refunded revenue.
+| KPI | Value |
+|---|---:|
+| Total orders | **32,313** |
+| Gross revenue | **$1,938,509.75** |
+| Total refunds | **$85,338.69** (4.40% of revenue) |
+| Net revenue | **$1,853,171.06** |
+| Average order value | **$59.99** |
+| Website sessions | **472,871** |
+| Session-to-order conversion | **6.83%** |
 
-Traffic, pageview, order, product and refund history has been provided. Raw traffic is **not** a
-business result: the objective of this project is to convert six operational tables into a single,
-decision-ready view of commercial performance.
+**The seven findings**, with evidence, magnitude and actions, are in
+[`docs/06_key_findings.md`](docs/06_key_findings.md). In one line each:
 
-## 2. Project objective
+1. **Mobile converts at 36% of the desktop rate** (3.09% vs 8.50%) and the gap is widening — worth ~$239k
+   if half of it is closed.
+2. **`/lander-3` converts at 3.3% every year** against 7.7–10.0% for the other landing pages — ~$185k.
+3. **44% of visitors never see the catalogue** and 76% of orders are single-item — bundle revenue unused.
+4. **One product carries 62.5% of revenue and 72.5% of refunds**, with an identified quality incident in
+   Aug–Sep 2014 (refund rate 13.5% vs 3.8% median).
+5. **Growth is real** (revenue ×8.3, orders ×6.5, AOV +28%) but **Q4-dependent** (22.4% of revenue in
+   11.8% of the months).
+6. **Channel quality, not volume, is the problem**: `socialbook` at 3.21% CVR and the `pilot` campaign at
+   1.08% buy traffic that does not convert.
+7. **Returning visitors are 18% more productive per session** and now represent 22.1% of traffic, with no
+   visible retention programme.
 
-Use data to identify business performance gaps, understand customer behaviour, and recommend
-concrete actions to improve e-commerce performance.
+## 2. Business context
 
-### Decision questions the analysis must answer
+Maven Fuzzy Factory sells online and monetises traffic acquired through paid and organic channels.
+Management could not answer three questions: *are we growing, where does the money come from, and where
+do we leak value?* Raw traffic is not a business result — this project converts six operational tables
+into a decision-ready view of commercial performance.
+
+### Decision questions the analysis answers
 
 | # | Business question | Owner |
-|---|-------------------|-------|
+|---|---|---|
 | 1 | How much revenue and how many orders did we generate? | Finance / Management |
 | 2 | Which products and product types drive revenue? | Merchandising |
-| 3 | Which marketing channels and devices bring traffic — and which bring *orders*? | Marketing |
+| 3 | Which channels and devices bring traffic — and which bring *orders*? | Marketing |
 | 4 | What share of sessions converts, and where does the funnel drop? | Product / Growth |
 | 5 | How much value is lost to refunds, and on which products? | Operations |
 | 6 | Is growth driven by volume, price, or mix? | Management |
 
-## 3. Datasets
+## 3. Datasets and data quality
 
-Raw files are expected in `data/raw/` (not committed — see `data/README.md`).
+Raw files live in `data/raw/` (not versioned — see `data/README.md`).
 
-| File | Grain | Key |
-|------|-------|-----|
-| `website_sessions.csv` | one row per website session | `website_session_id` |
-| `website_pageviews.csv` | one row per pageview | `website_pageview_id` |
-| `orders_mav.csv` | one row per order | `order_id` |
-| `order_items.csv` | one row per line item | `order_item_id` |
-| `order_item_refunds.csv` | one row per refunded line item | `order_item_refund_id` |
-| `products.csv` | one row per product | `product_id` |
-| `maven_fuzzy_factory_data_dictionary.csv` | field definitions | — |
+| File | Rows | Grain | Key |
+|---|---:|---|---|
+| `website_sessions.csv` | 472,871 | one website session | `website_session_id` |
+| `website_pageviews.csv` | 1,048,575 | one pageview | `website_pageview_id` |
+| `orders_mav.csv` | 32,313 | one order | `order_id` |
+| `order_items.csv` | 40,025 | one line item | `order_item_id` |
+| `order_item_refunds.csv` | 1,731 | one refunded line item | `order_item_refund_id` |
+| `products.csv` | 4 | one product | `product_id` |
+| `maven_fuzzy_factory_data_dictionary.csv` | — | field definitions | — |
+
+Profiling result: **zero duplicate primary keys, zero orphan foreign keys, zero impossible values, zero
+unparseable dates.** Three limitations are documented and carried into every conclusion:
+
+1. Pageview tracking covers **89.2%** of sessions (421,956 / 472,871) → funnel rates use the tracked
+   denominator, conversion rates use all sessions.
+2. No marketing spend data → channel efficiency is measured per session, never as ROAS.
+3. No product category field → `price_band` and launch cohort are derived proxies.
+
+Full detail: [`docs/02_data_dictionary.md`](docs/02_data_dictionary.md),
+[`docs/03_transformation_log.md`](docs/03_transformation_log.md).
 
 ## 4. Repository structure
 
@@ -57,43 +86,43 @@ Raw files are expected in `data/raw/` (not committed — see `data/README.md`).
 E-commerce_Business_Performance/
 ├── data/
 │   ├── raw/                 # source CSVs (git-ignored)
-│   └── processed/           # cleaned, analysis-ready extracts
+│   └── processed/           # cleaned, analysis-ready star schema
 ├── docs/
 │   ├── 01_business_context.md
 │   ├── 02_data_dictionary.md
 │   ├── 03_transformation_log.md
 │   ├── 04_insights_framework.md
-│   ├── 05_eda_methodology.md
+│   ├── 06_key_findings.md   # the seven insights, with evidence and actions
 │   └── reference/           # assignment brief (PDF)
-├── excel/                   # workbook / Power Query transformation notes
+├── excel/                   # workbook layout and Power Query steps
 ├── sql/
 │   ├── 01_schema_ddl.sql
-│   ├── 02_answer_questions.sql
-│   ├── 03_advanced_analysis.sql
-│   └── 04_reporting_views.sql
+│   ├── 02_answer_questions.sql      # the ten required questions
+│   ├── 03_advanced_analysis.sql     # diagnostics behind the findings
+│   └── 04_reporting_views.sql       # Power BI / Excel presentation layer
 ├── powerbi/
-│   ├── README.md            # data model + DAX measure library
+│   ├── README.md            # star schema, 5 pages, DAX measure library
 │   └── *.pbix               # dashboard (built in Power BI Desktop)
-├── notebooks/
-│   └── 01_eda_ecommerce.ipynb   # Track 2 — exploratory data analysis
-├── reports/                 # analytical report (PDF/DOCX) and chart exports
-└── scripts/                 # reproducible Python helpers (profiling, model, figures)
+├── reports/
+│   ├── exports/             # profiling, quality checks, scorecards, answers
+│   └── README.md            # report structure
+└── scripts/                 # reproducible Python control layer
 ```
 
 ## 5. Method
 
-1. **Data understanding** — profile every table (row counts, date coverage, nulls, duplicates, cardinality).
-2. **Data preparation** — Power Query / Excel cleaning, documented step by step; reproducible audit in `scripts/`.
-3. **SQL analysis** — model the tables, answer the 10 required business questions, then go deeper.
-4. **Dashboard** — Power BI star schema, KPI cards, trend, product, channel, device and refund views.
-5. **Insight generation** — every finding must state the metric, the segment, the size of the gap and the
-   commercial action it enables.
+1. **Profile** — shapes, types, nulls, duplicates, date coverage, referential integrity.
+2. **Prepare** — documented cleaning rules (C1–C10), three-fact model with explicit grain.
+3. **Analyse** — SQL schema, the ten required questions, then diagnostics: channel and device scorecards,
+   funnel, refund concentration, cross-sell, seasonality.
+4. **Visualise** — Power BI star schema driven by the reporting views, not raw tables.
+5. **Conclude** — every finding states the metric, the segment, the size of the gap and the action.
 
 ### Core KPI definitions
 
 | KPI | Definition |
-|-----|------------|
-| Total Revenue | `SUM(orders_mav.price_usd)` |
+|---|---|
+| Total Revenue | `SUM(orders.price_usd)` |
 | Total Orders | `COUNT(DISTINCT order_id)` |
 | Average Order Value | `Total Revenue / Total Orders` |
 | Total Refunds | `SUM(order_item_refunds.refund_amount_usd)` |
@@ -102,48 +131,36 @@ E-commerce_Business_Performance/
 | Session-to-Order Conversion | `Total Orders / Website Sessions` |
 | Refund Rate (value) | `Total Refunds / Total Revenue` |
 
-## 6. Deliverables
+**Grain rule:** revenue is always summed from one table (orders or order_items) and never from a join of
+both. Joining orders to order_items before aggregating double-counts order value.
 
-### Track 1 — Data Analytics
-
-- [ ] Cleaned datasets + documented transformation steps
-- [ ] SQL script set (schema, 10 business questions, advanced analysis, views)
-- [ ] Power BI dashboard (`.pbix`)
-- [ ] Analytical report (PDF) with 5–7 business insights and recommendations
-- [ ] 5–10 minute dashboard walkthrough video
-
-### Track 2 — Data Science (EDA)
-
-- [ ] Jupyter notebook (`notebooks/01_eda_ecommerce.ipynb`)
-- [ ] Python source code (`scripts/eda_common.py`, `scripts/03_eda_visuals.py`)
-- [ ] At least six visualisations → **10 produced**, see `reports/exports/figures/`
-- [ ] EDA report (PDF)
-- [ ] 5–7 evidence-based business insights
-- [ ] 5–10 minute presentation video
-
-## 6b. Quick start
+## 6. Quick start
 
 ```powershell
-# 1. place the seven CSVs in data/raw/  (see data/README.md)
-
-# 2. environment
 python -m pip install -r requirements.txt
 
-# 3. data quality + model + figures
-python scripts/01_profile_data.py     # -> reports/exports/profiling_report.csv
-python scripts/02_build_model.py      # -> data/processed/*.csv
-python scripts/03_eda_visuals.py      # -> reports/exports/figures/*.png
-
-# 4. narrative analysis
-jupyter lab notebooks/01_eda_ecommerce.ipynb
+python scripts\01_profile_data.py      # data-quality report
+python scripts\02_build_model.py       # star schema -> data/processed/
+python scripts\03_business_answers.py  # 10 answers + scorecards -> reports/exports/
 ```
 
-The scripts run headless, so the figures can be regenerated without opening a notebook. Control totals
-printed by `02_build_model.py` must match `vw_kpi_summary` in SQL and the Power BI KPI cards — any
-difference is a modelling bug, not a rounding issue.
+Control totals printed by `02_build_model.py` must match `vw_kpi_summary` (SQL) and the Power BI KPI
+cards. Any difference is a modelling bug, not a rounding issue.
 
-## 7. Environment & conventions
+## 7. Deliverables
 
-- SQL: MySQL 8+ syntax (portable to PostgreSQL with minor type changes).
-- Naming: `snake_case`; all deliverables, code comments and documentation in **English**.
+- [x] Cleaning rules documented and reproducible (C1–C10)
+- [x] Data-quality report (profiling + integrity checks)
+- [x] SQL script set: schema, 10 business questions, diagnostics, reporting views
+- [x] Ten business answers, verified against the model
+- [x] Seven business insights with evidence, magnitude and owner
+- [ ] Power BI dashboard (`.pbix`) — model and DAX library ready in `powerbi/README.md`
+- [ ] Analytical report (PDF) — structure ready in `reports/README.md`
+- [ ] 5–10 minute dashboard walkthrough video
+
+## 8. Environment & conventions
+
+- SQL: MySQL 8+ (CTEs, window functions). PostgreSQL-compatible with minor type changes.
+- Python control layer: pandas, no external services required.
+- Naming: `snake_case`; all deliverables, code comments and documentation in English.
 - No credentials, API keys or client-identifiable data in this repository.

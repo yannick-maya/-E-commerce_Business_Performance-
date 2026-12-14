@@ -1,0 +1,3 @@
+device_type,sessions,orders,revenue_usd,pageviews,cvr_pct,aov_usd,revenue_per_session_usd,session_share_pct,revenue_share_pct
+desktop,327027,27805,1665757.84,2.66,8.5,59.91,5.09,69.16,85.93
+mobile,145844,4508,272751.91,2.09,3.09,60.5,1.87,30.84,14.07

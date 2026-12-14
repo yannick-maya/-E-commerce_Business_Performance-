@@ -39,6 +39,9 @@ Every insight in the report must contain the five elements below.
 Formed from the business context before touching the data. Each hypothesis must be confirmed **or
 rejected** in the report — a rejected hypothesis is a valid, valuable result.
 
+> Tested and scored against the real data: see the hypothesis log in
+> [`06_key_findings.md`](06_key_findings.md). Two hypotheses were rejected outright.
+
 | # | Hypothesis | Data needed | Test |
 |---|---|---|---|
 | H1 | Revenue growth is driven by AOV / product mix, not by order volume | orders | decompose revenue = orders × AOV by month |

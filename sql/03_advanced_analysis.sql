@@ -40,49 +40,77 @@ ORDER BY month_start;
 
 -- ---------------------------------------------------------------------------
 -- A2. Funnel drop-off by stage
---     Stage definitions use pageview_url patterns. Adjust the LIKE clauses to
---     the real URL taxonomy once the pageview extract is loaded.
+--     Stage URLs are explicit, based on the actual pageview taxonomy:
+--       landers (/home, /lander-1..5) -> /products -> product pages -> /cart
+--       -> /shipping -> /billing(-2) -> /thank-you-for-your-order
+--
+--     DENOMINATOR WARNING: pageviews exist for 421,956 of 472,871 sessions
+--     (89.2%). Funnel rates below are computed on tracked sessions only.
+--     Session-to-order conversion (Q7) uses all sessions and all orders.
 -- ---------------------------------------------------------------------------
 WITH session_stage AS (
     SELECT
         s.website_session_id,
-        MAX(CASE WHEN p.pageview_url LIKE '%product%'  THEN 1 ELSE 0 END) AS reached_product,
-        MAX(CASE WHEN p.pageview_url LIKE '%cart%'     THEN 1 ELSE 0 END) AS reached_cart,
-        MAX(CASE WHEN p.pageview_url LIKE '%thank%'
-                   OR p.pageview_url LIKE '%order%'    THEN 1 ELSE 0 END) AS reached_confirmation
+        MAX(CASE WHEN p.pageview_url IN ('/home','/lander-1','/lander-2','/lander-3','/lander-4','/lander-5')
+                 THEN 1 ELSE 0 END) AS reached_landing,
+        MAX(CASE WHEN p.pageview_url = '/products' THEN 1 ELSE 0 END) AS reached_listing,
+        MAX(CASE WHEN p.pageview_url IN ('/the-original-mr-fuzzy','/the-forever-love-bear',
+                                         '/the-birthday-sugar-panda','/the-hudson-river-mini-bear')
+                 THEN 1 ELSE 0 END) AS reached_detail,
+        MAX(CASE WHEN p.pageview_url = '/cart' THEN 1 ELSE 0 END) AS reached_cart,
+        MAX(CASE WHEN p.pageview_url = '/shipping' THEN 1 ELSE 0 END) AS reached_shipping,
+        MAX(CASE WHEN p.pageview_url IN ('/billing','/billing-2') THEN 1 ELSE 0 END) AS reached_billing,
+        MAX(CASE WHEN p.pageview_url = '/thank-you-for-your-order' THEN 1 ELSE 0 END) AS reached_confirmation
     FROM website_sessions s
-    LEFT JOIN website_pageviews p USING (website_session_id)
+    JOIN website_pageviews p USING (website_session_id)
     GROUP BY s.website_session_id
 ),
 funnel AS (
     SELECT
-        COUNT(*)                       AS stage_1_sessions,
-        SUM(reached_product)           AS stage_2_product,
-        SUM(reached_cart)              AS stage_3_cart,
-        SUM(reached_confirmation)      AS stage_4_confirmation
+        COUNT(*)                 AS tracked_sessions,
+        SUM(reached_landing)     AS stage_landing,
+        SUM(reached_listing)     AS stage_listing,
+        SUM(reached_detail)      AS stage_detail,
+        SUM(reached_cart)        AS stage_cart,
+        SUM(reached_shipping)    AS stage_shipping,
+        SUM(reached_billing)     AS stage_billing,
+        SUM(reached_confirmation) AS stage_confirmation
     FROM session_stage
 )
-SELECT 'Sessions'                    AS stage, stage_1_sessions AS sessions FROM funnel
-UNION ALL SELECT 'Viewed product',     stage_2_product      FROM funnel
-UNION ALL SELECT 'Added to cart',      stage_3_cart         FROM funnel
-UNION ALL SELECT 'Order confirmation', stage_4_confirmation FROM funnel;
+SELECT '1. Landing'             AS stage, stage_landing      AS sessions,
+       ROUND(100.0 * stage_landing / tracked_sessions, 2) AS pct_of_tracked FROM funnel
+UNION ALL SELECT '2. Product listing', stage_listing,
+       ROUND(100.0 * stage_listing / tracked_sessions, 2) FROM funnel
+UNION ALL SELECT '3. Product detail', stage_detail,
+       ROUND(100.0 * stage_detail / tracked_sessions, 2) FROM funnel
+UNION ALL SELECT '4. Cart', stage_cart,
+       ROUND(100.0 * stage_cart / tracked_sessions, 2) FROM funnel
+UNION ALL SELECT '5. Shipping', stage_shipping,
+       ROUND(100.0 * stage_shipping / tracked_sessions, 2) FROM funnel
+UNION ALL SELECT '6. Billing', stage_billing,
+       ROUND(100.0 * stage_billing / tracked_sessions, 2) FROM funnel
+UNION ALL SELECT '7. Order confirmation', stage_confirmation,
+       ROUND(100.0 * stage_confirmation / tracked_sessions, 2) FROM funnel;
 
 -- Step-to-step conversion, which localises the leak
 WITH session_stage AS (
     SELECT
         s.website_session_id,
-        MAX(CASE WHEN p.pageview_url LIKE '%product%' THEN 1 ELSE 0 END) AS reached_product,
-        MAX(CASE WHEN p.pageview_url LIKE '%cart%'    THEN 1 ELSE 0 END) AS reached_cart,
-        MAX(CASE WHEN p.pageview_url LIKE '%thank%'
-                   OR p.pageview_url LIKE '%order%'   THEN 1 ELSE 0 END) AS reached_confirmation
+        MAX(CASE WHEN p.pageview_url IN ('/home','/lander-1','/lander-2','/lander-3','/lander-4','/lander-5') THEN 1 ELSE 0 END) AS reached_landing,
+        MAX(CASE WHEN p.pageview_url = '/products' THEN 1 ELSE 0 END) AS reached_listing,
+        MAX(CASE WHEN p.pageview_url IN ('/the-original-mr-fuzzy','/the-forever-love-bear',
+                                         '/the-birthday-sugar-panda','/the-hudson-river-mini-bear') THEN 1 ELSE 0 END) AS reached_detail,
+        MAX(CASE WHEN p.pageview_url = '/cart' THEN 1 ELSE 0 END) AS reached_cart,
+        MAX(CASE WHEN p.pageview_url = '/thank-you-for-your-order' THEN 1 ELSE 0 END) AS reached_confirmation
     FROM website_sessions s
-    LEFT JOIN website_pageviews p USING (website_session_id)
+    JOIN website_pageviews p USING (website_session_id)
     GROUP BY s.website_session_id
 )
 SELECT
-    COUNT(*)                                                                   AS sessions,
-    ROUND(100 * SUM(reached_product) / COUNT(*), 2)                            AS pct_reaching_product,
-    ROUND(100 * SUM(reached_cart)    / NULLIF(SUM(reached_product), 0), 2)     AS product_to_cart_pct,
+    COUNT(*)                                                                   AS tracked_sessions,
+    ROUND(100 * SUM(reached_listing) / COUNT(*), 2)                            AS pct_reaching_listing,
+    ROUND(100 * SUM(reached_detail)  / NULLIF(SUM(reached_listing), 0), 2)     AS listing_to_detail_pct,
+    ROUND(100 * SUM(reached_cart)    / NULLIF(SUM(reached_detail), 0), 2)      AS detail_to_cart_pct,
     ROUND(100 * SUM(reached_confirmation) / NULLIF(SUM(reached_cart), 0), 2)   AS cart_to_order_pct,
     ROUND(100 * SUM(reached_confirmation) / COUNT(*), 2)                       AS end_to_end_pct
 FROM session_stage;

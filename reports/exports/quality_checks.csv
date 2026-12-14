@@ -1,0 +1,10 @@
+check,value,expected
+pageviews with unknown session,0,0
+orders with unknown session,0,0
+order_items with unknown order,0,0
+refunds with unknown order_item,0,0
+orders with price_usd <= 0,0,0
+orders with items_purchased < 1,0,0
+orders with cogs > price,0,0
+sessions with null utm_source (direct traffic),83328,informational
+distinct device_type values,"['desktop', 'mobile']",low cardinality
