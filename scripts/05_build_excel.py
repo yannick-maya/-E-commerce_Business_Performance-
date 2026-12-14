@@ -881,9 +881,9 @@ def main() -> int:
 
     section_bar(ws, end_row + 1, "THE LEAK, LOCALISED", 6)
     leaks = [
-        "Only 54.6% of tracked sessions ever reach /products: 44% of visitors never see the catalogue.",
+        "Only 54.6% of tracked sessions ever reach /products: 45% of visitors never see the catalogue.",
         "Product detail to cart is the steepest step at 44.9% - 55.1% of product-page viewers never add to cart.",
-        "Cart to order is 33.9%, of which the billing step alone loses 19.3% of carts.",
+        "Cart to order is 33.9%, and the billing step converts only 61.7% of the sessions that reach it.",
         "76% of orders contain one item. The business runs a one-product-per-visit model while cross-sell pairs already exist.",
     ]
     r = end_row + 2

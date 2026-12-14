@@ -101,7 +101,7 @@ def revenue_trend() -> None:
     ax.set_xticklabels([monthly["year_month"][i] for i in ticks], rotation=0)
     ax.set_ylabel("Monthly revenue (USD)")
     ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda v, _: f"${v / 1000:,.0f}k"))
-    ax.set_title("Net revenue grew 24x in 36 months, and the last quarter is the first to fall")
+    ax.set_title("Monthly net revenue grew 29x from April 2012 to December 2014; the Q1 dip is seasonality")
     fig.legend(loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.02))
     save(fig, "fig_04_revenue_trend.png")
 
@@ -267,7 +267,7 @@ def funnel_chart() -> None:
     ax.set_xlim(0, funnel["sessions"].max() * 1.45)
     ax.set_xlabel("Sessions reaching the stage (421,956 tracked sessions)")
     ax.xaxis.set_major_formatter(mtick.FuncFormatter(lambda v, _: f"{v / 1000:,.0f}k"))
-    ax.set_title("44% of visitors never reach the catalogue; product-to-cart is the steepest step")
+    ax.set_title("45% of visitors never reach the catalogue; product-to-cart is the steepest step")
     save(fig, "fig_06_funnel.png")
 
 

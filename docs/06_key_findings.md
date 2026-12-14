@@ -50,8 +50,10 @@ test a simplified cart/billing flow, and hold mobile paid spend flat until CVR i
 | `/home` | 7.1% | 7.7% | 8.0% |
 | `/lander-3` | 3.4% | 3.3% | 3.4% |
 
-**Magnitude.** `/lander-3` received 69,969 sessions. Bringing it to the `/home` benchmark would produce
-~2,970 additional orders over the period ≈ **$185k revenue**.
+**Magnitude.** `/lander-3` received 69,969 sessions and converted them at an average order value of $61.83.
+Bringing it to the `/home` rate (6.9%) would have produced ~2,490 additional orders; at the `/lander-2`
+rate (7.7%) ~3,065. That is **$154k–$190k of gross revenue** left on the page over the period, and it is
+the cheapest revenue in the dataset because the sessions are already paid for.
 
 **Implication.** The same traffic, the same offer, half the conversion. This is a messaging/UX defect
 on a high-volume page, and it is the cheapest revenue in the dataset.
@@ -64,7 +66,7 @@ before restoring traffic. Audit the campaign driving traffic to it.
 
 ## F3 — 45% of visitors never see the catalogue, and 76% buy a single item
 
-**Finding.** 230,534 of 421,956 tracked sessions (54.6%) reach `/products`; 44% never browse the
+**Finding.** 230,534 of 421,956 tracked sessions (54.6%) reach `/products`; 45% never browse the
 catalogue. As a result, 24,601 of 32,313 orders (76.1%) contain a single item.
 
 **Evidence.**
@@ -75,8 +77,8 @@ catalogue. As a result, 24,601 of 32,313 orders (76.1%) contain a single item.
   = 2,036 orders. The demand for bundles already exists.
 - Detail → cart is the steepest single drop: 55.1% of product-page viewers never reach the cart.
 
-**Magnitude.** Lifting the two-item basket share by 5 pp would add roughly 1,600 items ≈ **$96k
-revenue** at current prices, without a single additional session.
+**Magnitude.** Lifting the two-item basket share by 5 pp adds roughly 1,600 items; at the $48.43 average
+item value that is **$78k of gross revenue**, without a single additional session.
 
 **Implication.** Landers push traffic straight to a product page, bypassing discovery. The business is
 running a one-product-per-visit model and leaving bundle revenue unused.
@@ -116,8 +118,9 @@ promotion. **Owner:** Operations / Supply. **Measure:** refund rate by product, 
 
 ## F5 — Growth is real, but it is Q4-dependent
 
-**Finding.** Revenue grew from $129k (2012) to $1.08M (2014), driven by **both** volume and value —
-orders ×6.5 and AOV from $49.99 to $63.80.
+**Finding.** Revenue grew 8.3× between the 2012 part-year and 2014 ($129k → $1.08M), and 2.7× in 2014
+alone. Between 2013 and 2014 all three levers moved: sessions ×2.07, conversion 6.60% → 7.22%, and AOV
+$52.81 → $63.80.
 
 **Evidence.**
 
@@ -128,8 +131,11 @@ orders ×6.5 and AOV from $49.99 to $63.80.
 | 2014 | 16,860 | $1,075,612 | $63.80 | 7.22% | $4.61 |
 | 2015 (Q1) | 5,420 | $340,376 | $62.80 | 8.44% | $5.30 |
 
-November and December produce **22.4% of 2012–2014 revenue across 11.8% of the months** (≈1.9×
-over-index). March–May is the trough (index 71–83 vs 100 average).
+November and December produce **25.7% of 2013–2014 revenue across 16.7% of the months** (1.54× over-index),
+and Q4 as a whole produces **35.4% against a 25% share of the calendar** (1.42×). On a monthly index
+(2013–2014 average = 100) December reaches 166 and November 143, while January falls to 63 and February
+to 76: the trough is the first quarter, not spring. Q1 2015 is still **+78.4% on Q1 2014**, so the
+February–March dip is seasonal, not a reversal.
 
 **Implication.** The business is healthy but has a narrow peak: capacity, stock and cash planning must
 be built around Q4, while the Q1–Q2 trough is where promotions and retention campaigns earn the most.
@@ -195,7 +201,7 @@ landing experience). Instrument returning-session CVR as a standing KPI.
 
 | # | Hypothesis | Verdict |
 |---|---|---|
-| H1 | Growth driven by AOV rather than volume | **Partially rejected** — both rose; AOV +28%, orders ×6.5 |
+| H1 | Growth driven by AOV rather than volume | **Partially rejected** — both rose; AOV +27.6% and orders ×2.3 in 2014 alone |
 | H2 | Non-brand search dominates traffic but under-converts | **Rejected** — nonbrand CVR 6.71% vs brand 7.79%, only a 1.1 pp gap |
 | H3 | Mobile over-indexes on traffic, under-indexes on revenue | **Confirmed** — 30.8% of sessions, 14.1% of revenue |
 | H4 | Revenue and refunds concentrated in one product | **Confirmed** — 62.5% of revenue, 72.5% of refunds |
