@@ -217,7 +217,11 @@ def refund_lag() -> pd.DataFrame:
     orders = pd.read_csv(RAW / "orders_mav.csv", usecols=["order_id", "created_at"],
                          parse_dates=["created_at"])
     lag = refunds.merge(orders, on="order_id", suffixes=("_refund", "_order"))
-    lag["days_to_refund"] = (lag["created_at_refund"] - lag["created_at_order"]).dt.days
+    # Date difference, not timestamp difference: matches the SQL engine exactly
+    # (a refund at 09:00 for an order at 10:42 nine days earlier is 9 days).
+    lag["days_to_refund"] = (
+        lag["created_at_refund"].dt.normalize() - lag["created_at_order"].dt.normalize()
+    ).dt.days
     return lag
 
 
@@ -246,7 +250,7 @@ def year_comparison(o: pd.DataFrame, s: pd.DataFrame) -> pd.DataFrame:
                                 refund_usd=("refund_usd", "sum"))
     ses = s.groupby("year").agg(sessions=("website_session_id", "nunique"),
                                 converting=("converted", "sum"))
-    out = rev.join(ses)
+    out = rev.join(ses).reset_index()
     out["cvr_pct"] = 100 * out["converting"] / out["sessions"]
     out["revenue_per_session_usd"] = out["revenue_usd"] / out["sessions"]
     return out.round(2)

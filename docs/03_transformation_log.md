@@ -35,7 +35,7 @@ Three observations that matter for the analysis:
 1. **Pageview tracking covers 89.2% of sessions** (421,956 / 472,871). Funnel analysis must use the
    tracked-session denominator.
 2. **Refunds extend to 2015-04-01**, after the last order (2015-03-19), which is the expected refund lag
-   (mean 8.5 days, max 16). Monthly net revenue is therefore slightly allocation-dependent.
+   (mean 9.1 days, min 2, max 16). Monthly net revenue is therefore slightly allocation-dependent.
 3. **`utm_source` is null for 83,328 sessions (17.6%)** — this is direct traffic, not a defect. It is
    labelled `direct` and preserved.
 
@@ -44,20 +44,27 @@ Three observations that matter for the analysis:
 
 ## 3. Cleaning rules
 
-| ID | Table | Rule | Decision | Justification |
-|---|---|---|---|---|
-| C1 | all | Rename columns to `snake_case` | applied | consistent naming across tools |
-| C2 | all | Cast `*_id` to integer, `*_usd` to decimal(10,2), `created_at` to datetime | applied | comparison and aggregation correctness |
-| C3 | all | Remove exact duplicate rows | applied | protects the grain |
-| C4 | `website_sessions` | Keep `utm_source` NULL, add `traffic_source = COALESCE(utm_source,'direct')` | applied | NULL = direct traffic, it is information, not an error |
-| C5 | `website_sessions` | Trim/lower `utm_source`, `device_type` | applied | prevents `Desktop` / `desktop` split |
-| C6 | `website_pageviews` | Keep all rows; no dedupe (a page can legitimately be viewed twice) | applied | dedupe would destroy funnel counts |
-| C7 | `orders` | Drop rows with `price_usd <= 0` or `items_purchased < 1` (log the count) | applied | economically impossible, would distort AOV |
-| C8 | `order_item_refunds` | Keep refunds whose date is after the order date; flag the rest | applied | preserves refund value while surfacing inconsistency |
-| C9 | `products` | No category in source → derive `price_band` from selling price | documented | satisfies "categories or types, where available" |
-| C10 | all | Do not impute missing `user_id` or session links; flag instead | applied | imputation would invent behaviour |
+The same twelve rules are implemented twice and must stay in sync: in `scripts/02_build_model.py`
+(Python reference implementation), in `sql/01b_normalise.sql` / `sql/postgres/` (warehouse load),
+and listed verbatim on the `Data_Quality` sheet of the Excel workbook.
 
-**Rule of engagement:** no row is deleted without a count and a reason recorded in this file.
+| ID | Scope | Rule | Decision | Justification |
+|---|---|---|---|---|
+| C1 | all | Rename every column to `snake_case`; cast IDs to integer, money to `decimal(10,2)`, timestamps to `datetime` (`errors='coerce'`) | applied | comparison and aggregation correctness; 0 unparseable dates |
+| C2 | all | Preserve the source grain: one row per session / pageview / order / order item / refund | applied | verified unique on every primary key, so no dedupe was needed |
+| C3 | all | Remove no rows and impute nothing | applied | every check passes; the data is delivered as-is with flags rather than edits |
+| C4 | `website_sessions` | `traffic_source = COALESCE(utm_source,'direct')`, trimmed and lowercased | applied | NULL means direct traffic, which is information, not a defect |
+| C5 | `website_sessions` | Derive `device_type` (trimmed, lowercased) and `visitor_type` (`New` / `Returning` from `is_repeat_session`) | applied | prevents `Desktop` / `desktop` splits and exposes the repeat base |
+| C6 | `orders` | Derive `order_date`, `year`, `quarter`, `month`, `year_month` from `created_at` | applied | every tool slices the same calendar |
+| C7 | `order_items` | Derive `price_band` from list price (Entry < $50, Core $50-99, Premium $100+) | documented | the source has no category field; this is the disclosed proxy |
+| C8 | refunds | Aggregate refund value to order and order-item grain *before* joining | applied | stops a multi-item order from fanning out revenue |
+| C9 | `website_sessions` | Normalise the literal text `'NULL'` in `utm_source`, `utm_campaign`, `utm_content` and `http_referer` to a real NULL | applied | the extract encodes missing UTM tags as the string `'NULL'`; without this, direct traffic appears as a fourth paid channel (83,328 sessions) |
+| C10 | aggregates | Flag the two partial months (2012-03, 2015-03) and exclude them from rankings and seasonality | applied | a half month understates totals and distorts month-over-month |
+| C11 | `website_pageviews` | Keep all rows; document that pageview tracking covers 421,956 of 472,871 sessions (89.2%) | documented | funnel percentages must use the tracked-session denominator |
+| C12 | all | Reconcile the model against SQL with automated checks | applied | 36 of 36 checks match the Python control layer (see `reports/exports/sql_validation.md`) |
+
+**Rule of engagement:** no row is deleted without a count and a reason recorded in this file. In this
+dataset the count was zero - which is itself a finding, and it is reported as one.
 
 ## 4. Derived fields
 

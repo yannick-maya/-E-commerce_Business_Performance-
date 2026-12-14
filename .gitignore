@@ -34,3 +34,7 @@ desktop.ini
 
 # Large exports
 reports/exports/*.zip
+
+# Build / QA scratch (not deliverables)
+excel/_*.xlsx
+reports/exports/_qa/

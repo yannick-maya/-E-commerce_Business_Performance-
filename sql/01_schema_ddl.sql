@@ -144,6 +144,17 @@ CREATE TABLE order_item_refunds (
 --   INTO TABLE order_item_refunds FIELDS TERMINATED BY ',' ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 ROWS;
 
 -- ---------------------------------------------------------------------------
+-- C11 — normalise sentinel values. The source extract encodes missing UTM
+-- fields with the literal text 'NULL', not an empty field. Run after load:
+--
+--   UPDATE website_sessions
+--      SET utm_source   = NULLIF(utm_source,   'NULL'),
+--          utm_campaign = NULLIF(utm_campaign, 'NULL'),
+--          utm_content  = NULLIF(utm_content,  'NULL'),
+--          http_referer = NULLIF(http_referer, 'NULL');
+-- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
 -- Post-load integrity checks (expected: zero rows returned for orphans)
 -- ---------------------------------------------------------------------------
 -- SELECT COUNT(*) FROM website_pageviews p
