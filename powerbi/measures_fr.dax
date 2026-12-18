@@ -1,0 +1,84 @@
+Total Orders = DISTINCTCOUNT ( fact_orders[order_id] )                 // #;##0
+Total Sessions = COUNTROWS ( fact_sessions )                          // #;##0
+Total Users = DISTINCTCOUNT ( fact_sessions[user_id] )                 // #;##0
+Converting Sessions = CALCULATE ( [Total Sessions]; fact_sessions[converted] = 1 )  // #;##0
+
+Total Revenue = SUM ( fact_orders[gross_revenue_usd] )                // $#;##0.00
+Total COGS = SUM ( fact_orders[cogs_usd] )                            // $#;##0.00
+Gross Profit = [Total Revenue] - [Total COGS]                         // $#;##0.00
+Gross Margin % = DIVIDE ( [Gross Profit]; [Total Revenue] )           // 0.00%
+
+Total Refunds = SUM ( fact_orders[refund_usd] )                       // $#;##0.00
+Net Revenue = [Total Revenue] - [Total Refunds]                       // $#;##0.00
+Refund Rate % = DIVIDE ( [Total Refunds]; [Total Revenue] )           // 0.00%
+Orders With Refund = CALCULATE ( [Total Orders]; fact_orders[refund_events] > 0 )  // #;##0
+
+Avg Order Value = DIVIDE ( [Total Revenue]; [Total Orders] )          // $#;##0.00
+Revenue per Session = DIVIDE ( [Total Revenue]; [Total Sessions] )    // $#;##0.00
+Pageviews per Session = DIVIDE ( SUM ( fact_sessions[pageviews] ); [Total Sessions] )  // 0.00
+Items per Order = DIVIDE ( SUM ( fact_orders[items_purchased] ); [Total Orders] )      // 0.00
+
+Conversion Rate % = DIVIDE ( [Converting Sessions]; [Total Sessions] )  // 0.00%
+New Visitor CVR % =
+    DIVIDE (
+        CALCULATE ( [Converting Sessions]; fact_sessions[visitor_type] = "New" );
+        CALCULATE ( [Total Sessions];      fact_sessions[visitor_type] = "New" )
+    )                                                                  // 0.00%
+Returning CVR % =
+    DIVIDE (
+        CALCULATE ( [Converting Sessions]; fact_sessions[visitor_type] = "Returning" );
+        CALCULATE ( [Total Sessions];      fact_sessions[visitor_type] = "Returning" )
+    )                                                                  // 0.00%
+Returning Session Share % =
+    DIVIDE (
+        CALCULATE ( [Total Sessions]; fact_sessions[visitor_type] = "Returning" );
+        [Total Sessions]
+    )                                                                  // 0.00%
+
+Product Revenue = SUM ( fact_order_items[revenue_usd] )               // $#;##0.00
+Product Refunds = SUM ( fact_order_items[refund_usd] )                // $#;##0.00
+Product Refund Rate % = DIVIDE ( [Product Refunds]; [Product Revenue] )  // 0.00%
+Units Sold = COUNTROWS ( fact_order_items )                           // #;##0
+Product Revenue Rank =
+    RANKX ( ALLSELECTED ( dim_product[product_name] ); [Product Revenue] )  // #;##0
+Top 5 Product Revenue =
+    CALCULATE (
+        [Product Revenue];
+        KEEPFILTERS ( TOPN ( 5; ALLSELECTED ( dim_product[product_name] ); [Product Revenue] ) )
+    )                                                                  // $#;##0.00
+Product Revenue Share % =
+    DIVIDE (
+        [Product Revenue];
+        CALCULATE ( [Product Revenue]; ALLSELECTED ( dim_product[product_name] ) )
+    )                                                                  // 0.00%
+
+Single-Item Order Share % =
+    DIVIDE ( CALCULATE ( [Total Orders]; fact_orders[items_purchased] = 1 ); [Total Orders] )  // 0.00%
+Two-Item Order Share % =
+    DIVIDE ( CALCULATE ( [Total Orders]; fact_orders[items_purchased] = 2 ); [Total Orders] )  // 0.00%
+
+Revenue MoM % =
+    VAR prev = CALCULATE ( [Total Revenue]; DATEADD ( dim_calendar[date_key]; -1; MONTH ) )
+    RETURN IF ( ISBLANK ( prev ); BLANK (); DIVIDE ( [Total Revenue] - prev; prev ) )  // 0.00%
+Revenue YTD = TOTALYTD ( [Total Revenue]; dim_calendar[date_key] )    // $#;##0.00
+Revenue 3M Avg (monthly) =
+    VAR Last3Months =
+        CALCULATETABLE (
+            VALUES ( dim_calendar[year_month] );
+            DATESINPERIOD ( dim_calendar[date_key]; MAX ( dim_calendar[date_key] ); -3; MONTH )
+        )
+    RETURN AVERAGEX ( Last3Months; [Total Revenue] )                  // $#;##0.00
+Avg Daily Revenue (3M) =
+    AVERAGEX (
+        DATESINPERIOD ( dim_calendar[date_key]; MAX ( dim_calendar[date_key] ); -3; MONTH );
+        [Total Revenue]
+    )                                                                  // $#;##0.00
+
+Revenue Share % = DIVIDE ( [Total Revenue]; CALCULATE ( [Total Revenue]; ALLSELECTED () ) )  // 0.00%
+Sessions Share % = DIVIDE ( [Total Sessions]; CALCULATE ( [Total Sessions]; ALLSELECTED () ) )  // 0.00%
+Share Gap pp = [Revenue Share %] - [Sessions Share %]                 // 0.00% (percentage points)
+Revenue per Session Gap % =
+    DIVIDE ( [Revenue per Session]; CALCULATE ( [Revenue per Session]; ALL ( dim_channel ) ) ) - 1  // 0.00%
+
+Avg Days to Refund = AVERAGE ( refund_lag[days_to_refund] )           // 0.0
+Funnel Sessions = SUM ( funnel[sessions] )                            // #;##0
